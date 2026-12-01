@@ -53,7 +53,7 @@ def ev(B):
    else:v=180+2*(3-abs(f-3)-abs(r-3))
    t+=v if p>0 else -v
  return t
-N=0;LIM=6000;TT={}
+N=0;LIM=12000;TT={};KL={};HH={}
 class X(Exception):pass
 def qs(B,s,a,b,q):
  ms=gen(B,s)
@@ -69,30 +69,33 @@ def qs(B,s,a,b,q):
   if x>=b:return b
   if x>a:a=x
  return a
-def key(mv,B):
+def key(mv,B,pl=0):
  v=sum(100 if abs(B[c])==1 else 180 for c in mv[1])
  if mv[0][-1]//4 in(0,7):v+=40
- return -v
+ if KL.get(pl)==mv[0]:v+=500
+ return -(v+HH.get(mv[0][:2],0))
 def sr(B,s,d,a,b,pl):
  global N;N+=1
  if N>LIM:raise X
  ms=gen(B,s)
  if not ms:return -10000+pl
  if d<=0:return qs(B,s,a,b,pl)
- k=(tuple(B),s,d);e=TT.get(k)
- if e:
+ k=(tuple(B),s);e=TT.get(k)
+ if e and e[0]>=d:
   if e[2]==0:return e[1]
   if e[2]==1:a=max(a,e[1])
   else:b=min(b,e[1])
   if a>=b:return e[1]
- ms.sort(key=lambda m:key(m,B))
+ ms.sort(key=lambda m:key(m,B,pl))
  o=a;bt=-10**9
  for mv in ms:
   C=B[:];ap(C,mv)
   x=-sr(C,-s,d-1,-b,-a,pl+1)
   if x>bt:bt=x
   if x>a:a=x
-  if a>=b:break
+  if a>=b:
+   if not mv[1]:KL[pl]=mv[0];HH[mv[0][:2]]=HH.get(mv[0][:2],0)+d*d
+   break
  TT[k]=(d,bt,0 if o<bt<b else 1 if bt>=b else 2)
  return bt
 def best(B,s):
