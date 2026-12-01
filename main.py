@@ -103,7 +103,7 @@ def sr(B,s,d,a,b,pl):
 def best(B,s):
  ms=gen(B,s)
  if len(ms)==1:return ms[0]
- global N,LIM;n=sum(1 for p in B if p);LIM=11000 if n>=20 else 27000 if n<12 else 16000
+ global N,LIM;n=sum(1 for p in B if p);LIM=9500 if n>=20 else 23000 if n<12 else 14000
  N=0;bm=ms[0];pv=0
  try:
   for d in(3,5,7,9,11,13):
