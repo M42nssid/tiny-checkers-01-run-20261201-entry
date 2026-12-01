@@ -45,14 +45,14 @@ def ap(B,mv):
  if abs(p)==1 and q//4==(7 if p>0 else 0):p*=2
  B[q]=p
 def ev(B):
- t=0
+ t=0;n=0
  for i,p in enumerate(B):
   if p:
-   r=i//4;f=(i%4)*2+r%2
+   n+=1;r=i//4;f=(i%4)*2+r%2
    if abs(p)==1:v=100+6*(r if p>0 else 7-r)+(6 if (p>0 and r==0) or (p<0 and r==7) else 0)
-   else:v=180+2*(3-abs(f-3)-abs(r-3))
+   else:v=260+2*(3-abs(f-3)-abs(r-3))
    t+=v if p>0 else -v
- return t
+ return t*(48-n)//32 if n<16 else t
 N=0;LIM=12000;TT={};KL={};HH={}
 class X(Exception):pass
 def qs(B,s,a,b,q):
@@ -70,7 +70,7 @@ def qs(B,s,a,b,q):
   if x>a:a=x
  return a
 def key(mv,B,pl=0):
- v=sum(100 if abs(B[c])==1 else 180 for c in mv[1])
+ v=sum(100 if abs(B[c])==1 else 260 for c in mv[1])
  if mv[0][-1]//4 in(0,7):v+=40
  if KL.get(pl)==mv[0]:v+=500
  return -(v+HH.get(mv[0][:2],0))
