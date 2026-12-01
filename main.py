@@ -3,9 +3,9 @@ U=os.environ["MAKEFUN_ENV_URL"]
 def P(p,b):
  q=R.Request(U+p,data=json.dumps(b).encode(),headers={"content-type":"application/json"})
  with R.urlopen(q) as r:return json.load(r)
-J=[]
+J=[];H=[];W=[]
 for i in range(32):
- r=i//4;f=(i%4)*2+r%2;t=[]
+ r=i//4;f=(i%4)*2+r%2;t=[];h=[];w=[]
  for dr in(-1,1):
   for df in(-1,1):
    a=l=-1
@@ -14,13 +14,13 @@ for i in range(32):
     a=y*4+(x//2 if y%2==0 else (x-1)//2)
     x+=df;y+=dr
     if 0<=x<8 and 0<=y<8:l=y*4+(x//2 if y%2==0 else (x-1)//2)
-   t.append((a,l))
- J.append(t)
+   t.append((a,l));(w if dr<0 else h).append((a,l))
+ J.append(t);H.append(h);W.append(w)
 def nm(i):return chr(97+(i%4)*2+(i//4)%2)+str(i//4+1)
 def cap(B,i,p,path,caps):
  r=[]
- for k,(a,l) in enumerate(J[i]):
-  if a>=0 and l>=0 and B[a]*p<0 and B[l]==0 and (abs(p)==2 or (p>0)==(k>1)):
+ for a,l in (J[i] if abs(p)==2 else H[i] if p>0 else W[i]):
+  if a>=0 and l>=0 and B[a]*p<0 and B[l]==0:
    B[i]=0;B[l]=p;v=B[a];B[a]=0
    if abs(p)==1 and l//4==(7 if p>0 else 0):r.append((path+(l,),caps+(a,)))
    else:
@@ -35,8 +35,8 @@ def gen(B,s):
  m=[]
  for i,p in enumerate(B):
   if p*s>0:
-   for k,(a,l) in enumerate(J[i]):
-    if a>=0 and B[a]==0 and (abs(p)==2 or (p>0)==(k>1)):m.append(((i,a),()))
+   for a,l in (J[i] if abs(p)==2 else H[i] if p>0 else W[i]):
+    if a>=0 and B[a]==0:m.append(((i,a),()))
  return m
 def ap(B,mv):
  p=B[mv[0][0]]
@@ -87,7 +87,7 @@ def sr(B,s,d,a,b,pl):
   if e[2]==1:a=max(a,e[1])
   else:b=min(b,e[1])
   if a>=b:return e[1]
- ms.sort(key=lambda m:key(m,B,pl))
+ ms.sort(key=lambda m:key(m,B,pl)) if len(ms)>1 else None
  if e and len(e)>3 and e[3] in ms:ms.remove(e[3]);ms.insert(0,e[3])
  o=a;bt=-10**9;bm=ms[0]
  for mv in ms:
@@ -103,11 +103,11 @@ def sr(B,s,d,a,b,pl):
 def best(B,s):
  ms=gen(B,s)
  if len(ms)==1:return ms[0]
- global N,LIM;n=sum(1 for p in B if p);LIM=8000 if n>=20 else 20000 if n<12 else 12000
+ global N,LIM;n=sum(1 for p in B if p);LIM=11000 if n>=20 else 27000 if n<12 else 16000
  N=0;bm=ms[0];pv=0
  try:
-  for d in(3,5,7,9,11):
-   ms.sort(key=lambda m:key(m,B))
+  for d in(3,5,7,9,11,13):
+   ms.sort(key=lambda m:key(m,B)) if len(ms)>1 else None
    if bm in ms:ms.remove(bm);ms.insert(0,bm)
    a=pv-120 if d>3 else -10**9;b=pv+120 if d>3 else 10**9
    for t in range(2):
