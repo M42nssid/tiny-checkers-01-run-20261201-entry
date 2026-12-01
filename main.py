@@ -102,7 +102,8 @@ def sr(B,s,d,a,b,pl):
 def best(B,s):
  ms=gen(B,s)
  if len(ms)==1:return ms[0]
- global N;N=0;bm=ms[0]
+ global N,LIM;n=sum(1 for p in B if p);LIM=8000 if n>=20 else 20000 if n<12 else 12000
+ N=0;bm=ms[0]
  try:
   for d in(3,5,7,9,11):
    ms.sort(key=lambda m:key(m,B))
