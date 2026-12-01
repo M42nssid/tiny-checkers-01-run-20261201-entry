@@ -70,7 +70,8 @@ def qs(B,s,a,b,q):
   if x>a:a=x
  return a
 def key(mv,B,pl=0):
- v=sum(100 if abs(B[c])==1 else 180 for c in mv[1])
+ v=0
+ for c in mv[1]:v+=180 if abs(B[c])==2 else 100
  if mv[0][-1]//4 in(0,7):v+=40
  if KL.get(pl)==mv[0]:v+=500
  return -(v+HH.get(mv[0][:2],0))
@@ -103,18 +104,22 @@ def best(B,s):
  ms=gen(B,s)
  if len(ms)==1:return ms[0]
  global N,LIM;n=sum(1 for p in B if p);LIM=8000 if n>=20 else 20000 if n<12 else 12000
- N=0;bm=ms[0]
+ N=0;bm=ms[0];pv=0
  try:
   for d in(3,5,7,9,11):
    ms.sort(key=lambda m:key(m,B))
    if bm in ms:ms.remove(bm);ms.insert(0,bm)
-   a=-10**9;b=10**9;bb=ms[0]
-   for mv in ms:
-    C=B[:];ap(C,mv)
-    x=-sr(C,-s,d-1,-b,-a,1)
-    if x>a:a=x;bb=mv
-    if a>=b:break
-   bm=bb
+   a=pv-120 if d>3 else -10**9;b=pv+120 if d>3 else 10**9
+   for t in range(2):
+    bb=ms[0]
+    for mv in ms:
+     C=B[:];ap(C,mv)
+     x=-sr(C,-s,d-1,-b,-a,1)
+     if x>a:a=x;bb=mv
+     if a>=b:break
+    if a>pv-120 and a<pv+120 or d==3:break
+    a=-10**9;b=10**9
+   pv=a;bm=bb
  except X:pass
  return bm
 def parse(pos):
